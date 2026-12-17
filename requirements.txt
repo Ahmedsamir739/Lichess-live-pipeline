@@ -1,0 +1,5 @@
+# Python packages for the dashboard (Python 3.7)
+dash==2.9.3
+pandas
+# Spark itself is installed separately (Spark 3.0.1, see README).
+# pyspark is provided by the Spark installation when you use spark-submit.
