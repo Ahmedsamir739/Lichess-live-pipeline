@@ -6,8 +6,10 @@ An end-to-end big data pipeline that ingests the live [Lichess TV](https://liche
 
 Everything runs on a **single VMware virtual machine (CentOS 6.5)**, see [Environment](#environment-tested-on).
 
-<!-- After you add a screenshot to docs/dashboard.png, uncomment the next line -->
-<!-- ![Dashboard](docs/dashboard.png) -->
+New here? Start with the **[pipeline walkthrough](Docs/pipeline-walkthrough.md)**, which follows one chess move from Lichess to the dashboard.
+
+<!-- After you add a screenshot to Docs/dashboard.png, uncomment the next line -->
+<!-- ![Dashboard](Docs/dashboard.png) -->
 
 ---
 
@@ -108,7 +110,7 @@ Trade-offs we accept: only **one featured game at a time** (the analytics are in
 
 ## What the Spark job does
 
-[`spark/chess_metrics.py`](spark/chess_metrics.py) reads the Kafka topic and turns raw event lines into five numbers per minute.
+[`Spark/chess_metrics.py`](Spark/chess_metrics.py) reads the Kafka topic and turns raw event lines into five numbers per minute.
 
 ### Cleaning steps
 
@@ -135,7 +137,7 @@ A 2-minute watermark lets Spark discard old window state, which keeps memory use
 
 ## Dashboard
 
-[`dashboard/dashboard.py`](dashboard/dashboard.py) is a [Dash](https://dash.plotly.com/) app that reads the SQLite table every 5 seconds and shows:
+[`Dashboard/dashboard.py`](Dashboard/dashboard.py) is a [Dash](https://dash.plotly.com/) app that reads the SQLite table every 5 seconds and shows:
 
 - Four KPI cards for the latest minute: moves, average clock, lowest clock, average pieces.
 - Charts for moves per minute, clock left (average vs lowest), average pieces on board, and new games per minute.
@@ -187,7 +189,7 @@ hdfs dfs -mkdir -p /pipeline/lichess
 **3. Copy the Flume configs**
 
 ```bash
-cp flume/lichess-to-kafka.conf flume/kafka-to-hdfs.conf $FLUME_HOME/conf/
+cp Flume/lichess-to-kafka.conf Flume/kafka-to-hdfs.conf $FLUME_HOME/conf/
 ```
 
 **4. Install the dashboard dependencies**
@@ -201,14 +203,14 @@ pip install -r requirements.txt
 ```bash
 spark-submit --master local[2] --driver-memory 1g \
   --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.0.1 \
-  spark/chess_metrics.py
+  Spark/chess_metrics.py
 ```
 
 This downloads the connector jars into `~/.ivy2/jars`. Stop it with `Ctrl+C` after it starts; later runs use the cached jars (see below). Some `bintray` SSL errors in the output are harmless.
 
 **6. Check the database path**
 
-`DB` at the top of `spark/chess_metrics.py` and `dashboard/dashboard.py` is set to `/home/bigdata/Desktop/chess_metrics.db`. Change it in **both** files if your path is different.
+`DB` at the top of `Spark/chess_metrics.py` and `Dashboard/dashboard.py` is set to `/home/bigdata/Desktop/chess_metrics.db`. Change it in **both** files if your path is different.
 
 ---
 
@@ -271,7 +273,7 @@ rm -rf /tmp/spark_checkpoints
 
 spark-submit --master local[2] --driver-memory 1g \
   --jars $(ls ~/.ivy2/jars/*.jar | tr '\n' ',' | sed 's/,$//') \
-  spark/chess_metrics.py
+  Spark/chess_metrics.py
 ```
 
 You should see `batch N -> 1 rows saved` every few seconds. Set `SHOW_RAW = False` in the script to stop printing raw events.
@@ -285,7 +287,7 @@ python -c "import sqlite3; print(*sqlite3.connect('/home/bigdata/Desktop/chess_m
 **7. Dashboard**
 
 ```bash
-python dashboard/dashboard.py
+python Dashboard/dashboard.py
 ```
 
 Open `http://<VM-IP>:8050` in a browser on your host machine (get the VM address with `hostname -I`). If the page does not load, the VM firewall may be blocking port 8050. For a throwaway lab VM you can run `sudo service iptables stop`. Let the Spark job run for about 10 minutes so the charts have data.
@@ -295,10 +297,11 @@ Open `http://<VM-IP>:8050` in a browser on your host machine (get the VM address
 ## Repository layout
 
 ```
-lichess-live-pipeline/
+Lichess-live-pipeline/
 ├── README.md
 ├── LICENSE
 ├── requirements.txt
+├── .gitignore
 ├── Flume/
 │   ├── lichess-to-kafka.conf     # agent a1: Lichess (curl) -> Kafka
 │   └── kafka-to-hdfs.conf        # agent a2: Kafka -> HDFS
@@ -306,7 +309,8 @@ lichess-live-pipeline/
 │   └── chess_metrics.py          # streaming job: clean + aggregate -> SQLite
 ├── Dashboard/
 │   └── dashboard.py              # Dash app
-└── Docs/                         # screenshots
+└── Docs/
+    └── pipeline-walkthrough.md   # one event end to end, components, design decisions, FAQ
 ```
 
 ---
