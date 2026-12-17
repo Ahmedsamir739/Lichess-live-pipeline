@@ -299,15 +299,14 @@ lichess-live-pipeline/
 ├── README.md
 ├── LICENSE
 ├── requirements.txt
-├── .gitignore
-├── flume/
+├── Flume/
 │   ├── lichess-to-kafka.conf     # agent a1: Lichess (curl) -> Kafka
 │   └── kafka-to-hdfs.conf        # agent a2: Kafka -> HDFS
-├── spark/
+├── Spark/
 │   └── chess_metrics.py          # streaming job: clean + aggregate -> SQLite
-├── dashboard/
+├── Dashboard/
 │   └── dashboard.py              # Dash app
-└── docs/                         # screenshots
+└── Docs/                         # screenshots
 ```
 
 ---
